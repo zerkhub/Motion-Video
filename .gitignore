@@ -1,0 +1,9 @@
+node_modules/
+output/
+raw/*
+!raw/.gitkeep
+hyperframes/renders/
+voiceover/*.mp3
+.DS_Store
+__pycache__/
+hyperframes/.hyperframes/

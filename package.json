@@ -1,0 +1,38 @@
+{
+  "name": "motion-video",
+  "version": "1.0.0",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "hf:preview": "cd hyperframes && npx hyperframes preview",
+    "hf:render": "cd hyperframes && npx hyperframes render",
+    "transcribe": "python3 scripts/transcribe.py",
+    "download": "bash scripts/download.sh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zerkhub/Motion-Video.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zerkhub/Motion-Video/issues"
+  },
+  "homepage": "https://github.com/zerkhub/Motion-Video#readme",
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/three": "^4.0.548",
+    "hyperframes": "^0.10.15",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}
