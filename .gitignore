@@ -7,3 +7,4 @@ voiceover/*.mp3
 .DS_Store
 __pycache__/
 hyperframes/.hyperframes/
+remotion/public/familyday/
