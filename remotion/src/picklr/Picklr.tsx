@@ -15,10 +15,7 @@ const f = (s: number) => Math.round(s * FPS);
 // shot changes in the raw edit (scdet) — each gets a zoom-blur punch
 const CUTS = [1.567, 8.6, 13.033, 14.2, 15.833, 17.433, 18.7, 21.333, 25.467, 31.9, 36.167, 37, 38, 39.667, 41.667,
   43.667, 46.6, 49.767, 53.9, 55.1, 58.8, 59.9, 60.567, 62.067, 63.3, 64.733, 67.933];
-// cuts that also get a whoosh
-const WHOOSH = [1.567, 8.6, 13.033, 17.433, 21.333, 25.467, 36.167, 46.6, 53.9, 60.567, 67.933];
-const COLOR_AT = 4.3;   // black & white hook -> colour
-const FLASH = [COLOR_AT, 25.467, 36.167, 53.9];
+const FLASH = [25.467, 36.167, 53.9];
 
 type Title = {s: number; e: number; big: string; small?: string};
 const TITLES: Title[] = [
@@ -44,11 +41,9 @@ const Base: React.FC = () => {
   const drift = interpolate(frame % 900, [0, 900], [0, 0.02]);
   const scale = 1.03 + drift + punch * 0.1;
   const blur = punch * 7;
-  const gray = interpolate(t, [COLOR_AT - 0.05, COLOR_AT + 0.25], [1, 0], clamp);
-  const hookContrast = interpolate(t, [COLOR_AT - 0.05, COLOR_AT + 0.25], [1.25, 1], clamp);
   return (
-    <AbsoluteFill style={{transform: `scale(${scale})`, filter: `grayscale(${gray}) contrast(${hookContrast}) blur(${blur}px)`}}>
-      <OffthreadVideo src={staticFile('picklr/graded.mp4')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+    <AbsoluteFill style={{transform: `scale(${scale})`, filter: `blur(${blur}px)`}}>
+      <OffthreadVideo src={staticFile('picklr/graded_v2.mp4')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     </AbsoluteFill>
   );
 };
@@ -154,9 +149,6 @@ export const Picklr: React.FC<{audioFx: boolean}> = ({audioFx}) => {
             const bed = t < VIDEO_LEN - 0.3 ? 0.16 : 0.55;   // ducked under voice over, opens up on end card
             return interpolate(fr, [0, 20], [0, 1], clamp) * bed * interpolate(fr, [PICKLR_FRAMES - 30, PICKLR_FRAMES], [1, 0], clamp);
           }} />
-          {WHOOSH.map((w, i) => <Sequence key={`w${i}`} from={Math.max(0, f(w) - 8)} durationInFrames={60}>
-            <Audio src={staticFile('picklr/audio/whoosh.mp3')} volume={0.5} /></Sequence>)}
-          <Sequence from={f(COLOR_AT) - 1} durationInFrames={60}><Audio src={staticFile('picklr/audio/impact.mp3')} volume={0.8} /></Sequence>
           <Sequence from={f(VIDEO_LEN) - 60} durationInFrames={70}><Audio src={staticFile('picklr/audio/riser.mp3')} volume={0.6} /></Sequence>
           <Sequence from={f(VIDEO_LEN) + 6} durationInFrames={60}><Audio src={staticFile('picklr/audio/impact.mp3')} volume={0.8} /></Sequence>
         </>
