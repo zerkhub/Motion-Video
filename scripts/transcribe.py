@@ -15,10 +15,12 @@ p.add_argument("input")
 p.add_argument("--model", default="small")   # tiny/base/small/medium/large-v3
 p.add_argument("--lang", default=None)        # ms, en ... (None = auto-detect)
 p.add_argument("--out", default="transcripts")
+p.add_argument("--prompt", default=None)      # vocabulary hint, e.g. brand names
 a = p.parse_args()
 
 model = WhisperModel(a.model, device="cpu", compute_type="int8")
-segs, info = model.transcribe(a.input, language=a.lang, word_timestamps=True, vad_filter=True)
+segs, info = model.transcribe(a.input, language=a.lang, word_timestamps=True, vad_filter=True,
+                              initial_prompt=a.prompt, beam_size=5)
 print(f"language={info.language} p={info.language_probability:.2f} duration={info.duration:.1f}s", file=sys.stderr)
 
 data = []
