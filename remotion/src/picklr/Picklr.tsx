@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, interpolate, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont as loadMont} from '@remotion/google-fonts/Montserrat';
 import captions from './captions.json';
+import {placeBlock} from './layout';
 
 const mont = loadMont('normal', {weights: ['500', '600', '800', '900'], subsets: ['latin']}).fontFamily;
 const FPS = 30;
@@ -29,6 +30,10 @@ const TITLES: Title[] = [
   {s: 65.8, e: 68.2, big: 'INDOOR & OUTDOOR'},
 ];
 
+const TITLE_TOPS = TITLES.map((t) => placeBlock(t.s, t.e, t.big.length > 16 ? 250 : 190, [250, 1130, 680]));
+const CAPS = (captions as {s: number; e: number; t: string}[]).map((c) => ({...c, top: placeBlock(c.s, c.e, 80, [1520, 1640, 1360, 220], 760)}));
+const PROMO_TOP = placeBlock(71.6, VIDEO_LEN, 250, [250, 1130, 680]);
+
 const lastCutBefore = (t: number) => {let c = -99; for (const x of CUTS) if (x <= t) c = x; return c;};
 
 const Base: React.FC = () => {
@@ -55,14 +60,14 @@ const Flashes: React.FC = () => {
   return <AbsoluteFill style={{background: 'white', opacity: o}} />;
 };
 
-const TitleCard: React.FC<{title: Title}> = ({title}) => {
+const TitleCard: React.FC<{title: Title; top: number}> = ({title, top}) => {
   const frame = useCurrentFrame();
   const len = f(title.e - title.s);
   const inP = interpolate(frame, [0, 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
   const outP = interpolate(frame, [len - 8, len], [0, 1], clamp);
   const track = interpolate(frame, [0, len], [10, 4]);
   return (
-    <AbsoluteFill style={{alignItems: 'center', paddingTop: 300, opacity: inP * (1 - outP)}}>
+    <AbsoluteFill style={{alignItems: 'center', paddingTop: top, opacity: inP * (1 - outP)}}>
       <div style={{fontFamily: mont, fontWeight: 900, fontSize: 66, color: 'white', letterSpacing: track, textAlign: 'center',
         transform: `translateY(${(1 - inP) * 24}px)`, filter: `blur(${(1 - inP) * 10 + outP * 8}px)`,
         textShadow: '0 4px 30px rgba(0,0,0,0.55)', padding: '0 60px', lineHeight: 1.05}}>{title.big}</div>
@@ -74,11 +79,11 @@ const TitleCard: React.FC<{title: Title}> = ({title}) => {
 
 const Captions: React.FC = () => {
   const t = useCurrentFrame() / FPS;
-  const c = (captions as {s: number; e: number; t: string}[]).find((x) => t >= x.s && t < x.e);
+  const c = CAPS.find((x) => t >= x.s && t < x.e);
   if (!c || t > VIDEO_LEN - 0.1) return null;
   const k = interpolate(t - c.s, [0, 0.12], [0, 1], clamp);
   return (
-    <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 330}}>
+    <AbsoluteFill style={{alignItems: 'center', paddingTop: c.top}}>
       <div style={{fontFamily: mont, fontWeight: 600, fontSize: 40, color: 'white', textAlign: 'center', padding: '8px 22px',
         background: 'rgba(0,0,0,0.38)', borderRadius: 10, opacity: k, transform: `translateY(${(1 - k) * 8}px)`,
         textShadow: '0 2px 8px rgba(0,0,0,0.5)'}}>{c.t}</div>
@@ -90,7 +95,7 @@ const PromoCode: React.FC = () => {
   const frame = useCurrentFrame();
   const p = interpolate(frame, [0, 14], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.6))});
   return (
-    <AbsoluteFill style={{alignItems: 'center', paddingTop: 300}}>
+    <AbsoluteFill style={{alignItems: 'center', paddingTop: PROMO_TOP}}>
       <div style={{transform: `scale(${0.6 + p * 0.4})`, opacity: Math.min(1, p * 1.5), display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
         <div style={{fontFamily: mont, fontWeight: 600, fontSize: 28, letterSpacing: 8, color: 'white', textShadow: '0 2px 16px rgba(0,0,0,0.6)'}}>GUNA KOD</div>
         <div style={{fontFamily: mont, fontWeight: 900, fontSize: 74, letterSpacing: 4, color: '#111', background: 'white', padding: '6px 30px', marginTop: 12, borderRadius: 8}}>TIYAVENISA</div>
@@ -135,7 +140,7 @@ export const Picklr: React.FC<{audioFx: boolean}> = ({audioFx}) => {
   return (
     <AbsoluteFill style={{background: 'black'}}>
       <Sequence durationInFrames={endAt}><Base /></Sequence>
-      {TITLES.map((t, i) => <Sequence key={i} from={f(t.s)} durationInFrames={f(t.e - t.s)}><TitleCard title={t} /></Sequence>)}
+      {TITLES.map((t, i) => <Sequence key={i} from={f(t.s)} durationInFrames={f(t.e - t.s)}><TitleCard title={t} top={TITLE_TOPS[i]} /></Sequence>)}
       <Sequence from={f(71.6)} durationInFrames={f(VIDEO_LEN - 71.6)}><PromoCode /></Sequence>
       <Captions />
       <Flashes />
